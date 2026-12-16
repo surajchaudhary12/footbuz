@@ -1,6 +1,8 @@
 // types/index.ts
 
 export interface Player {
+  season?: string;
+  stats?: {key:string,label:string,value:string}[];
   player_id: string;
   name: string;
   position: string;

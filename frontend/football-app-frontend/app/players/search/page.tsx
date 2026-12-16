@@ -3,7 +3,7 @@
 
 import React from 'react';
 import Navbar from '../../../component/Navbar';
-import PlayerSearch from '../../../component/PlayerSearch';
+import PlayerSearch from '../../../component/Directory';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 

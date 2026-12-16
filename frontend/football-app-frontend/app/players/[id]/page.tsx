@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { getPlayerDetails, getPlayerMatches } from '../../../utils/api';
 import { Player, Match } from '../../../types';
+import {Stats,Compare} from '@/component/Compare'
 import Navbar from '../../../component/Navbar';
 import Link from 'next/link';
 import { Avatar, AvatarFallback } from '../../../components/ui/avatar';
@@ -120,10 +121,11 @@ const PlayerPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="mt-8">
-          <h2 className="text-2xl font-semibold">Description</h2>
-          <p className="mt-2 text-gray-700">{player.description || 'No description available.'}</p>
-        </div>
+        <Stats player={player}/>
+        <details className="mt-6 rounded-xl border p-4">
+          <summary className="cursor-pointer font-bold">Compare with another player</summary>
+          <Compare initial={idParam}/>
+        </details>
 
         <div className="mt-8">
           <Button onClick={() => router.push(`/players/${idParam}/matches`)} className="bg-blue-500 hover:bg-blue-600">

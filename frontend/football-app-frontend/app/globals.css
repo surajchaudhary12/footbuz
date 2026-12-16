@@ -85,3 +85,24 @@ body {
     height: auto;
   }
 }
+
+.chip {
+  @apply rounded-full border px-3 py-2 text-sm font-bold transition-colors hover:border-emerald-500;
+}
+.chip[aria-pressed="true"] { @apply bg-foreground text-background; }
+.dark { color-scheme: dark; --background: 222 47% 8%; --card: 222 39% 12%; --border: 217 23% 25%; }
+.dark :is(.bg-white,.bg-white\/90,.bg-slate-50,.bg-gray-50) {background-color:#111c30}
+.dark :is(.bg-slate-100,.bg-gray-100,.hover\:bg-emerald-50:hover,.bg-amber-50) {background-color:#1e293b}
+.dark :is(.text-slate-950,.text-gray-900,.text-gray-800,.text-slate-800,.text-slate-900,.text-black) {color:#f1f5f9}
+.dark :is(.text-slate-500,.text-slate-600,.text-gray-500,.text-gray-600,.text-gray-700) {color:#b7c6dc}
+.dark :is(.text-emerald-700,.text-emerald-800) {color:#6ee7b7}
+.dark :is(.border-slate-100,.border-slate-200,.divide-slate-100 > *) {border-color:#304058}
+.dark [aria-pressed=true].bg-slate-900 {background-color:#064e3b}
+.dark [role=tab][data-state=active] {background-color:#34d399;color:#071526}
+.dark .bg-emerald-400 {color:#071526}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after {transition-duration:0s!important;animation-duration:0s!important}
+}
+
+.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {border-color:#314059}
+.dark .text-emerald-600 {color:#6ee7b7}

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { calendar, clubs, schedule, stories, summary } from '@/lib/football'
 import { leagues } from '@/lib/competitions'
 import { scores, standings } from '@/lib/matchday'
 import { playerSearch, playerData } from '@/lib/players'
@@ -24,11 +25,6 @@ function reply(data: unknown, ttl = 30) {
   } })
 }
 
-type Article = {
-  id: number, headline: string, description: string, images?: { url: string }[],
-  links?: { web?: { href: string } }, published: string
-}
-
 export async function GET(req: NextRequest, { params }: { params: { path: string[] } }) {
   const [section, id] = params.path
   const route = params.path.join('/')
@@ -47,15 +43,22 @@ export async function GET(req: NextRequest, { params }: { params: { path: string
       if (Object.keys(groups).length < leagues.length) response.headers.set('X-Partial', '1')
       return response
     }
-    if (section === 'scores' && /^[A-Z0-9]+-\d+$/.test(id)) {
-      const [code, event] = id.split('-')
-      const league = leagues.find(l => l.code === code)
-      if (!league) return missing()
-      const match = (await board(league)).find(m => m.id === id)
-      if (match) return reply(match)
-      const { header } = JSON.parse(await read(site + league.slug + '/summary?event=' + event, 60))
-      const archived = JSON.parse(scores(JSON.stringify({ events: [header] }), league.name, code))
-      return archived[0]?.id === id ? reply(archived[0]) : missing()
+    if (section === 'calendar' && /^\d{8}$/.test(id)) {
+      const day = id.slice(0,4) + '-' + id.slice(4,6) + '-' + id.slice(6)
+      const ms = Date.parse(day)
+      if (!Number.isFinite(ms) || new Date(ms).toISOString().slice(0,10) !== day) return missing()
+      return reply(await calendar(id), 60)
+    }
+    if (route === 'teams') {
+      const q = req.nextUrl.searchParams.get('q')?.trim().slice(0,80)
+      return reply(q ? await clubs(q) : [], 600)
+    }
+    if (section === 'teams' && /^\d{1,10}$/.test(id)) return reply(await schedule(id),300)
+    if (section === 'scores' && /^[A-Z0-9]+-\d{1,10}$/.test(id)) {
+      const [code,event] = id.split('-')
+      if (code !== 'ALL' && !leagues.some(l => l.code === code)) return missing()
+      const match = await summary(code,event)
+      return match ? reply(match,15) : missing()
     }
     if (section === 'league') {
       const league = leagues.find(l => l.code === id)
@@ -64,14 +67,7 @@ export async function GET(req: NextRequest, { params }: { params: { path: string
       const rows = JSON.parse(standings(data))
       return reply({ league, standings: rows, teams: rows.map((row: {team: unknown}) => row.team), topScorers: [] }, 300)
     }
-    if (route === 'news/players/news') {
-      const articles: Article[] = JSON.parse(await read(site + 'eng.1/news', 300)).articles
-      return reply(articles.filter(a => a.links?.web?.href.startsWith('https://www.espn.com/')).map(a => ({
-        id: String(a.id), title: a.headline, desc: a.description, content: a.description,
-        url: a.links?.web?.href, source: 'ESPN', published: a.published,
-        headingImage: a.images?.find(i => i.url.startsWith('https://a.espncdn.com/'))?.url
-      })), 300)
-    }
+    if (route === 'news/players/news') return reply(await stories(),300)
     if (route === 'players/searchPlayers') {
       return reply(await playerSearch(req.nextUrl.searchParams.get('q') || ''), 300)
     }

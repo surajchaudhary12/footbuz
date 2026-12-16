@@ -3,7 +3,8 @@ import { fantasy } from './fantasy'
 const base = 'https://site.web.api.espn.com/apis/common/v3/'
 type Label = { displayName?: string, abbreviation?: string, id?: string }
 type Athlete = {
-  id: string, displayName: string, sport?: string, type?: string, team?: Label,
+  statsSummary?: {displayName?: string, statistics?: {name:string,displayName:string,displayValue:string}[]}
+  id: string, displayName: string, sport?: string, type?: string, team?: Label & {logos?: {href:string}[]},
   teamRelationships?: Label[], leagueRelationships?: Label[], position?: Label,
   headshot?: {href?: string}, flag?: {alt?: string}, citizenship?: string,
   displayDOB?: string, displayHeight?: string, displayWeight?: string, jersey?: string
@@ -20,8 +21,10 @@ async function read(path: string) {
 }
 
 function profile(a: Athlete, league?: Label) {
-  const portrait = a.headshot?.href
+  const portrait = a.headshot?.href || a.team?.logos?.[0]?.href
   return {
+    season: a.statsSummary?.displayName,
+    stats: a.statsSummary?.statistics?.map(s => ({key:s.name,label:s.displayName,value:s.displayValue})),
     player_id: 'espn-' + a.id, name: a.displayName,
     photo_url: portrait?.startsWith('https://a.espncdn.com/') ? portrait : undefined,
     team: a.team?.displayName || a.teamRelationships?.[0]?.displayName || '—',
