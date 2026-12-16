@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { leagues } from '@/lib/competitions'
 import { scores, standings } from '@/lib/matchday'
+import { playerSearch, playerData } from '@/lib/players'
 import { fantasy } from '@/lib/fantasy'
 
 const site = 'https://site.api.espn.com/apis/site/v2/sports/soccer/'
@@ -70,6 +71,13 @@ export async function GET(req: NextRequest, { params }: { params: { path: string
         url: a.links?.web?.href, source: 'ESPN', published: a.published,
         headingImage: a.images?.find(i => i.url.startsWith('https://a.espncdn.com/'))?.url
       })), 300)
+    }
+    if (route === 'players/searchPlayers') {
+      return reply(await playerSearch(req.nextUrl.searchParams.get('q') || ''), 300)
+    }
+    if (section === 'players' && params.path[2]?.startsWith('espn-')) {
+      const data = await playerData(route, Number(req.nextUrl.searchParams.get('limit')))
+      return data ? reply(data, 300) : missing()
     }
     if (section === 'fantasy' || section === 'players') {
       const data = await fantasy(route, req.nextUrl.searchParams.get('q') || '')

@@ -31,7 +31,8 @@ const PlayerPage: React.FC = () => {
       try {
         const fetchedPlayer = await getPlayerDetails(idParam);
         setPlayer(fetchedPlayer);
-        const fetchedMatches = await getPlayerMatches(idParam, 5);
+        setLoading(false);
+        const fetchedMatches = await getPlayerMatches(idParam, 5).catch(() => []);
         setMatches(fetchedMatches);
       } catch (err: any) {
         setError(err.message || 'An error occurred while fetching player data.');
@@ -61,9 +62,7 @@ const PlayerPage: React.FC = () => {
         <Navbar />
         <div className="flex flex-col justify-center items-center h-screen">
           <p className="text-xl text-red-500">{error || 'Player not found.'}</p>
-          <Link href="/">
-            <a className="mt-4 text-blue-500 underline">Go Back Home</a>
-          </Link>
+          <Link href="/players/search" className="mt-4 text-blue-500 underline">Back to search</Link>
         </div>
       </>
     );

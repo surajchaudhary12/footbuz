@@ -14,8 +14,8 @@ Run from frontend/football-app-frontend with JDK 17 and Maven 3.9.
 
 The default same-origin Next.js API uses ESPN scoreboards, standings and news
 and the Fantasy Premier League feeds. Availability and coverage depend on these
-services. The public dashboard uses browser-local squads, Premier League player
-search, and seven competitions. It does not require a private API key.
+services. The public dashboard uses browser-local squads, ESPN player search with a Premier League
+fallback, and seven competitions. It does not require a private API key.
 
 NEXT_PUBLIC_API_BASE_URL selects the existing external API for accounts, cloud
 squads and the legacy provider contracts. Production builds ignore loopback URLs.
