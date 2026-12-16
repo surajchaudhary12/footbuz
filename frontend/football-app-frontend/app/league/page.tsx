@@ -123,7 +123,7 @@ function LeaguePageContent() {
   const [leagueData, setLeagueData] = useState<LeagueData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'Teams' | 'Standings' | 'Top Scorers'>('Teams');
+  const [activeTab, setActiveTab] = useState<'Teams' | 'Standings' | 'Top Scorers'>('Standings');
 
   useEffect(() => {
     const fetchLeagueData = async () => {
@@ -206,8 +206,8 @@ function LeaguePageContent() {
           </div>
         </CardHeader>
         <CardContent>
-          <p><strong>Current Season:</strong> {league.currentSeason.startDate} to {league.currentSeason.endDate}</p>
-          <p><strong>Current Matchday:</strong> {league.currentSeason.currentMatchday}</p>
+          {league.currentSeason && <><p><strong>Current Season:</strong> {league.currentSeason.startDate} to {league.currentSeason.endDate}</p>
+          <p><strong>Current Matchday:</strong> {league.currentSeason.currentMatchday}</p></>}
         </CardContent>
       </Card>
 
@@ -229,14 +229,14 @@ function LeaguePageContent() {
         >
           Standings
         </Button>
-        <Button
+        {topScorers.length > 0 && <Button
           variant={activeTab === 'Top Scorers' ? 'default' : 'outline'}
           onClick={() => setActiveTab('Top Scorers')}
           aria-selected={activeTab === 'Top Scorers'}
           role="tab"
         >
           Top Scorers
-        </Button>
+        </Button>}
       </div>
 
       {/* Conditional Rendering Based on Active Tab */}
@@ -263,9 +263,9 @@ function LeaguePageContent() {
                   <CardTitle className="text-lg">{team.name}</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p><strong>Venue:</strong> {team.venue}</p>
+                  {team.venue && <><p><strong>Venue:</strong> {team.venue}</p>
                   <p><strong>Founded:</strong> {team.founded}</p>
-                  <p><strong>Club Colors:</strong> {team.clubColors}</p>
+                  <p><strong>Club Colors:</strong> {team.clubColors}</p></>}
                 </CardContent>
               </Card>
             ))}
@@ -280,23 +280,23 @@ function LeaguePageContent() {
             <Table className="min-w-full">
               <TableHeader>
                 <TableRow>
-                  <TableHead className="px-6 py-3">Pos</TableHead>
-                  <TableHead className="px-6 py-3">Team</TableHead>
-                  <TableHead className="px-6 py-3">P</TableHead>
-                  <TableHead className="px-6 py-3">W</TableHead>
-                  <TableHead className="px-6 py-3">D</TableHead>
-                  <TableHead className="px-6 py-3">L</TableHead>
-                  <TableHead className="px-6 py-3">GF</TableHead>
-                  <TableHead className="px-6 py-3">GA</TableHead>
-                  <TableHead className="px-6 py-3">GD</TableHead>
-                  <TableHead className="px-6 py-3">Pts</TableHead>
+                  <TableHead className="px-1 sm:px-4 py-3">Pos</TableHead>
+                  <TableHead className="px-1 sm:px-4 py-3">Team</TableHead>
+                  <TableHead className="px-1 sm:px-4 py-3">P</TableHead>
+                  <TableHead className="hidden md:table-cell px-1 sm:px-4 py-3">W</TableHead>
+                  <TableHead className="hidden md:table-cell px-1 sm:px-4 py-3">D</TableHead>
+                  <TableHead className="hidden md:table-cell px-1 sm:px-4 py-3">L</TableHead>
+                  <TableHead className="hidden md:table-cell px-1 sm:px-4 py-3">GF</TableHead>
+                  <TableHead className="hidden md:table-cell px-1 sm:px-4 py-3">GA</TableHead>
+                  <TableHead className="px-1 sm:px-4 py-3">GD</TableHead>
+                  <TableHead className="px-1 sm:px-4 py-3">Pts</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {standings.map((standing) => (
-                  <TableRow key={standing.position}>
-                    <TableCell className="px-6 py-4">{standing.position}</TableCell>
-                    <TableCell className="px-6 py-4 flex items-center space-x-2">
+                  <TableRow key={standing.team.id}>
+                    <TableCell className="px-1 sm:px-4 py-4">{standing.position}</TableCell>
+                    <TableCell className="px-1 sm:px-4 py-4 flex items-center space-x-2">
                       <Image
                         src={standing.team.crest}
                         alt={`${standing.team.name} crest`}
@@ -310,14 +310,14 @@ function LeaguePageContent() {
                       />
                       <span>{standing.team.name}</span>
                     </TableCell>
-                    <TableCell className="px-6 py-4">{standing.playedGames}</TableCell>
-                    <TableCell className="px-6 py-4">{standing.won}</TableCell>
-                    <TableCell className="px-6 py-4">{standing.draw}</TableCell>
-                    <TableCell className="px-6 py-4">{standing.lost}</TableCell>
-                    <TableCell className="px-6 py-4">{standing.goalsFor}</TableCell>
-                    <TableCell className="px-6 py-4">{standing.goalsAgainst}</TableCell>
-                    <TableCell className="px-6 py-4">{standing.goalDifference}</TableCell>
-                    <TableCell className="px-6 py-4">{standing.points}</TableCell>
+                    <TableCell className="px-1 sm:px-4 py-4">{standing.playedGames}</TableCell>
+                    <TableCell className="hidden md:table-cell px-1 sm:px-4 py-4">{standing.won}</TableCell>
+                    <TableCell className="hidden md:table-cell px-1 sm:px-4 py-4">{standing.draw}</TableCell>
+                    <TableCell className="hidden md:table-cell px-1 sm:px-4 py-4">{standing.lost}</TableCell>
+                    <TableCell className="hidden md:table-cell px-1 sm:px-4 py-4">{standing.goalsFor}</TableCell>
+                    <TableCell className="hidden md:table-cell px-1 sm:px-4 py-4">{standing.goalsAgainst}</TableCell>
+                    <TableCell className="px-1 sm:px-4 py-4">{standing.goalDifference}</TableCell>
+                    <TableCell className="px-1 sm:px-4 py-4">{standing.points}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

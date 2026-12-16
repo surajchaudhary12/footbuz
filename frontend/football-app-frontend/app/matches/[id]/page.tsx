@@ -60,14 +60,14 @@ export default function MatchDetailsPage() {
       try {
         const [matchRes, newsRes] = await Promise.all([
           fetch(`${API_CONFIG.SCORES}/${id}`),
-          fetch(`${API_CONFIG.NEWS}/players/news`)
+          fetch(`${API_CONFIG.NEWS}/players/news`).catch(() => null)
         ]);
 
         if (!matchRes.ok) throw new Error('Failed to fetch match details');
         const matchData: MatchDetail = await matchRes.json();
         setMatch(matchData);
 
-        if (newsRes.ok) {
+        if (newsRes?.ok) {
           const newsData: NewsItem[] = await newsRes.json();
           const home = matchData.homeTeam?.name?.toLowerCase() || '';
           const away = matchData.awayTeam?.name?.toLowerCase() || '';
@@ -122,8 +122,8 @@ export default function MatchDetailsPage() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4">
-            <div className="flex items-center gap-2">
+          <div className="grid grid-cols-[1fr_90px_1fr] sm:grid-cols-[1fr_auto_1fr] items-center gap-1 sm:gap-4 text-center text-sm">
+            <div className="flex flex-col sm:flex-row items-center gap-2">
               <Image src={match.homeTeam.crest || '/placeholder.svg'} alt={match.homeTeam.name} width={30} height={30} />
               <span className="font-semibold">{match.homeTeam.name}</span>
             </div>
@@ -135,7 +135,7 @@ export default function MatchDetailsPage() {
                 {new Date(match.utcDate).toLocaleString()}
               </div>
             </div>
-            <div className="flex items-center justify-end gap-2">
+            <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-2">
               <span className="font-semibold">{match.awayTeam.name}</span>
               <Image src={match.awayTeam.crest || '/placeholder.svg'} alt={match.awayTeam.name} width={30} height={30} />
             </div>

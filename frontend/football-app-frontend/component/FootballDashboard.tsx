@@ -5,42 +5,15 @@ import Link from 'next/link'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Button } from "@/components/ui/button"
 import LiveScore from './LiveScore'
-import LeagueSelector from './LeagueSelector'
-import NewsArticles from './NewsArticles'
-import PlayerSearch from './PlayerSearch'
-import TeamHistory from './TeamHistory'
-import FantasySports from './FantasySports'
-import VideoContent from './VideoContent'
-
-// Mock API function
-const fetchData = async (endpoint: string) => {
-  // Simulate API call
-  await new Promise(resolve => setTimeout(resolve, 500));
-  // Return mock data based on endpoint
-  switch (endpoint) {
-    case 'liveScore':
-      return { homeTeam: "Team A", awayTeam: "Team B", homeScore: 2, awayScore: 1 };
-    case 'leagues':
-      return ['Premier League', 'La Liga', 'Bundesliga', 'Serie A', 'Ligue 1', 'Champions League', 'Europa League'];
-    case 'news':
-      return [
-        { id: 1, title: "Breaking: Star Player Injured", content: "Team A's star player out for 3 weeks..." },
-        { id: 2, title: "Transfer Rumors: Who's Moving Where?", content: "Latest transfer gossip from around the league..." },
-      ];
-    case 'players':
-      return [
-        { id: 1, name: "Lionel Messi", team: "Inter Miami", position: "Forward" },
-        { id: 2, name: "Cristiano Ronaldo", team: "Al Nassr", position: "Forward" },
-      ];
-    case 'teams':
-      return [
-        { id: 1, name: "Manchester United", league: "Premier League", history: "Founded in 1878, 20 league titles..." },
-        { id: 2, name: "Real Madrid", league: "La Liga", history: "Founded in 1902, 34 La Liga titles..." },
-      ];
-    default:
-      return [];
-  }
-};
+import dynamic from 'next/dynamic'
+import { API_CONFIG } from '@/utils/constants'
+import Headlines from './Headlines'
+import { Goal } from 'lucide-react'
+const LeagueSelector = dynamic(() => import('./LeagueSelector'))
+const NewsArticles = dynamic(() => import('./NewsArticles'))
+const PlayerSearch = dynamic(() => import('./PlayerSearch'))
+const FantasySports = dynamic(() => import('./FantasySports'))
+const VideoContent = dynamic(() => import('./VideoContent'))
 
 interface AuthUser {
   id: string;
@@ -91,12 +64,11 @@ export default function FootballDashboard() {
   }
 
   return (
-    <div className="container mx-auto p-4 rounded-3xl border border-slate-200 bg-white/90 shadow-sm">
-      <div className="mb-6 flex items-center justify-between gap-3 flex-wrap">
-        <div>
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Matchday Hub</p>
-          <h1 className="text-4xl sm:text-5xl font-bold">FootballBuzz</h1>
-        </div>
+    <div className="max-w-6xl mx-auto p-3 sm:p-6 rounded-2xl border border-slate-200 bg-white/90 shadow-sm">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h1 className="flex items-center gap-2 text-2xl sm:text-3xl font-black tracking-tight text-slate-950">
+          <Goal className="rounded-xl bg-emerald-400 p-1.5 text-slate-950" size={38} />Footbuzz
+        </h1>
         {authUser ? (
           <div className="flex items-center gap-2 rounded-full bg-slate-100 border border-slate-200 px-2 py-1.5">
             <div className="h-8 w-8 rounded-full bg-slate-900 text-white text-xs font-bold flex items-center justify-center">
@@ -110,38 +82,34 @@ export default function FootballDashboard() {
               Logout
             </Button>
           </div>
-        ) : (
+        ) : API_CONFIG.BASE_URL ? (
           <Link href="/auth">
             <Button className="rounded-full px-6">Sign In</Button>
           </Link>
-        )}
+        ) : null}
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-6">
-        <TabsList className="w-full justify-start flex-wrap h-auto gap-1 bg-slate-100 p-1 rounded-xl">
+        <TabsList className="grid grid-cols-3 sm:flex w-full justify-start h-auto [&>button]:px-1 sm:[&>button]:px-3 [&>button]:py-2 [&>button]:text-xs sm:[&>button]:text-sm gap-1 bg-slate-900 text-slate-200 p-1.5 rounded-xl mb-4 [&>button]:data-[state=active]:bg-emerald-400 [&>button]:data-[state=active]:text-slate-950">
           <TabsTrigger value="liveScore">Live Score</TabsTrigger>
           <TabsTrigger value="leagues">Leagues</TabsTrigger>
           <TabsTrigger value="news">News</TabsTrigger>
           <TabsTrigger value="players">Players</TabsTrigger>
-          <TabsTrigger value="teams">Teams</TabsTrigger>
           <TabsTrigger value="fantasy">Fantasy</TabsTrigger>
           <TabsTrigger value="videos">Videos</TabsTrigger>
         </TabsList>
 
         <TabsContent value="liveScore">
-          <LiveScore  />
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]"><LiveScore /><Headlines /></div>
         </TabsContent>
         <TabsContent value="leagues">
-          <LeagueSelector /> {/* Removed fetchData prop */}
+          <LeagueSelector />
         </TabsContent>
         <TabsContent value="news">
           <NewsArticles  />
         </TabsContent>
         <TabsContent value="players">
           <PlayerSearch />
-        </TabsContent>
-        <TabsContent value="teams">
-          <TeamHistory fetchData={fetchData} />
         </TabsContent>
         <TabsContent value="fantasy">
           <FantasySports />

@@ -20,15 +20,15 @@ export default function NewsArticles() {
   useEffect(() => {
     const fetchArticles = async () => {
       try {
-        const results = await Promise.allSettled([
+        const results = await Promise.allSettled(API_CONFIG.BASE_URL ? [
           fetch(`${API_CONFIG.ARTICLES}`),
           fetch(`${API_CONFIG.NEWS}/players/news`),
           fetch(`${API_CONFIG.NEWS}/players/transfers`),
           fetch(`${API_CONFIG.NEWS}/players`)
-        ]);
+        ] : [undefined, fetch(API_CONFIG.NEWS + "/players/news"), undefined, undefined]);
 
-        const extractJson = async (result: PromiseSettledResult<Response>) => {
-          if (result.status !== 'fulfilled' || !result.value.ok) {
+        const extractJson = async (result: PromiseSettledResult<Response | undefined>) => {
+          if (result.status !== 'fulfilled' || !result.value?.ok) {
             return [];
           }
           const json = await result.value.json();

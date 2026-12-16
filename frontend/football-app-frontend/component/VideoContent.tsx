@@ -1,23 +1,12 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-
 export default function VideoContent() {
-  const videos = [
-    { id: 1, title: "Top 10 Goals of the Week", url: "https://example.com/video1" },
-    { id: 2, title: "Manager's Post-Match Interview", url: "https://example.com/video2" },
-  ]
-
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Video Content</CardTitle>
-      </CardHeader>
-      <CardContent>
-        {videos.map(video => (
-          <div key={video.id} className="mb-2">
-            <a href={video.url} className="text-blue-500 hover:underline">{video.title}</a>
-          </div>
-        ))}
-      </CardContent>
-    </Card>
-  )
+  return <div className="grid gap-3 sm:grid-cols-2">
+    {[
+      ['Premier League', 'https://www.premierleague.com/en/video'],
+      ['UEFA Champions League', 'https://www.uefa.com/uefachampionsleague/video/'],
+    ].map(([title, url]) => <a key={url} href={url} target="_blank" rel="noopener noreferrer"
+      className="rounded-xl bg-slate-900 p-6 text-white hover:bg-slate-700">
+      <span className="text-sm text-emerald-300">Official highlights ↗</span>
+      <h2 className="mt-2 text-xl font-bold">{title}</h2>
+    </a>)}
+  </div>
 }

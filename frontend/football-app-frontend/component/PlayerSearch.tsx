@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
 import { Player } from '../types';
 import { searchPlayers } from '../utils/api';
-import { toast } from 'react-toastify';
+
 import Link from 'next/link';
 import Image from 'next/image';
 
@@ -23,9 +23,12 @@ const PlayerSearch: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [failedImageIds, setFailedImageIds] = useState<Set<string>>(new Set());
 
+  const [message, setMessage] = useState('');
   const handleSearch = async () => {
+    if (loading) return;
+    setMessage('');
     if (!searchTerm.trim()) {
-      toast.error("Please enter a search term.");
+      setMessage("Please enter a search term.");
       setPlayers([]);
       return;
     }
@@ -38,10 +41,10 @@ const PlayerSearch: React.FC = () => {
       const data = await searchPlayers(searchTerm);
       setPlayers(data);
       if (data.length === 0) {
-        toast.info("No players found. Try a different search.");
+        setMessage("No players found. Try a different search.");
       }
     } catch (error: any) {
-      toast.error(error.message || 'Error searching players.');
+      setMessage('Search is unavailable. Try again shortly.');
     } finally {
       setLoading(false);
     }
@@ -58,6 +61,7 @@ const PlayerSearch: React.FC = () => {
       <Card>
         <CardHeader>
           <CardTitle>Player Search</CardTitle>
+          <p className="text-sm text-slate-500">Search by name · Premier League</p>
         </CardHeader>
         <CardContent>
           <div className="flex items-center space-x-2">
@@ -73,6 +77,7 @@ const PlayerSearch: React.FC = () => {
             </Button>
           </div>
 
+          <p role="status" className="mt-3 text-sm">{message}</p>
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {players.map(player => (
               <Link href={`/players/${player.player_id}`} key={player.player_id} passHref>

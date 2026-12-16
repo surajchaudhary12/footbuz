@@ -138,7 +138,16 @@ export default function FantasySports() {
           }
         }
 
-        if (authToken) {
+        if (!API_CONFIG.BASE_URL) {
+          try {
+            const saved = JSON.parse(localStorage.getItem('footbuzz.squad') || 'null') as MySquadResponse | null;
+            if (saved && Array.isArray(saved.playerIds)) {
+              const ids = saved.playerIds.filter(id => bootstrapData.elements.some(p => p.id === id)).slice(0,15);
+              setSelectedPlayerIds(ids);
+              setCaptainId(saved.captainId && ids.includes(saved.captainId) ? saved.captainId : null);
+            }
+          } catch { setSaveMessage('Could not restore this device’s squad.'); }
+        } else if (authToken) {
           const squadRes = await fetch(`${API_CONFIG.FANTASY}/my-squad`, {
             headers: { Authorization: `Bearer ${authToken}` },
           });
@@ -236,7 +245,7 @@ export default function FantasySports() {
   };
 
   const saveSquad = async () => {
-    if (!authToken) {
+    if (API_CONFIG.BASE_URL && !authToken) {
       setSaveMessage('Sign in first to save your fantasy squad.');
       return;
     }
@@ -245,6 +254,13 @@ export default function FantasySports() {
       return;
     }
 
+    if (!API_CONFIG.BASE_URL) {
+      try {
+        localStorage.setItem('footbuzz.squad', JSON.stringify({ playerIds: selectedPlayerIds, captainId }));
+        setSaveMessage('Squad saved on this device.');
+      } catch { setSaveMessage('Unable to save. Check browser storage settings.'); }
+      return;
+    }
     setIsSaving(true);
     setSaveMessage(null);
     try {
@@ -344,7 +360,7 @@ export default function FantasySports() {
                 className="max-w-md"
               />
               <Button onClick={saveSquad} disabled={isSaving}>
-                {isSaving ? 'Saving...' : 'Save Squad'}
+                {isSaving ? 'Saving...' : API_CONFIG.BASE_URL ? 'Save Squad' : 'Save on device'}
               </Button>
             </div>
             {saveMessage && (

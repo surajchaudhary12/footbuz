@@ -5,7 +5,7 @@ import { LeagueProvider } from '../contexts/LeagueContext'; // Adjust the import
 import { Analytics } from '@vercel/analytics/next';
 
 export const metadata = {
-  title: 'Football App',
+  title: 'Footbuzz | Football scores & standings',
   description: 'Football leagues and matches',
 };
 

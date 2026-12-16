@@ -1,13 +1,14 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    domains: [
+    remotePatterns: [
+      "a.espncdn.com",
       "crests.football-data.org",
       "via.placeholder.com",
       "images.unsplash.com",
       "www.thesportsdb.com",
       "resources.premierleague.com",
-    ],
+    ].map(hostname => ({ protocol: "https", hostname })),
   },
 };
 

@@ -6,9 +6,12 @@ const normalizeBaseUrl = (url: string) =>
     .replace(/\/+$/, '')
     .replace(/\/api$/i, '');
 
-const BASE_URL = normalizeBaseUrl(
-  process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000'
+const configured = normalizeBaseUrl(
+  process.env.NEXT_PUBLIC_API_BASE_URL || ''
 );
+
+const BASE_URL = process.env.NODE_ENV === 'production' && /^https?:\/\/(localhost|127\.0\.0\.1)(:|$)/i.test(configured)
+  ? '' : configured;
 
 export const API_CONFIG = {
   BASE_URL,
