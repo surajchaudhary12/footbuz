@@ -20,7 +20,7 @@ async function fpl(path: string) {
 }
 
 const photo = (code: number) =>
-  'https://resources.premierleague.com/premierleague/photos/players/110x140/p' + code + '.png'
+  'https://resources.premierleague.com/premierleague25/photos/players/110x140/' + code + '.png'
 
 export async function fantasy(route: string, query: string) {
   if (route === 'fantasy/fixtures') {

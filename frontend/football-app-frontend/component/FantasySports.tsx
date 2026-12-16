@@ -380,6 +380,11 @@ export default function FantasySports() {
                     <Image
                       src={player.imageUrl || '/placeholder.svg'}
                       alt={player.web_name}
+                      onError={({ currentTarget }) => {
+                        if (currentTarget.getAttribute('src') === '/placeholder.svg') return;
+                        currentTarget.removeAttribute('srcset');
+                        currentTarget.src = '/placeholder.svg';
+                      }}
                       width={52}
                       height={64}
                       className="rounded-md object-cover bg-slate-100"
@@ -429,6 +434,11 @@ export default function FantasySports() {
                     <Image
                       src={player.imageUrl || '/placeholder.svg'}
                       alt={player.web_name}
+                      onError={({ currentTarget }) => {
+                        if (currentTarget.getAttribute('src') === '/placeholder.svg') return;
+                        currentTarget.removeAttribute('srcset');
+                        currentTarget.src = '/placeholder.svg';
+                      }}
                       width={52}
                       height={64}
                       className="rounded-md object-cover bg-slate-100"
